@@ -1,6 +1,8 @@
 # Kelvin inbox review
 
-This offline demo sorts emails and drafts routine replies. **It cannot send mail, update tickets or alert a supervisor.** Read the client note in [Markdown](client-note.md) or [PDF](client-note.pdf).
+**[Open the live demo](https://kelvin-inbox-review-six.vercel.app/)**
+
+Kelvin sorts support emails and drafts routine replies for human review. **It cannot send mail, update tickets or alert a supervisor.** Read the client note in [Markdown](client-note.md) or [PDF](client-note.pdf).
 
 **[View all 24 decisions and eight drafts](sample-output.json)**. This sample output was generated from the [masked inbox](client-inbox.masked.json) alone. Each row includes the queue, priority, reason, ticket match, related messages and draft text where eligible. The 16 manual handoffs have `draft_reply: null`.
 
