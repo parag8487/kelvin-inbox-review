@@ -31,7 +31,7 @@ small,.sub{font-size:12px;color:var(--muted)}
 .wrap{flex-wrap:wrap}
 .crop{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .plain{border:0;background:none;padding:6px}
-#app{width:min(1300px,100% - 48px);height:calc(100vh - 48px);height:calc(100dvh - 48px);margin:24px auto;display:grid;grid-template-columns:clamp(180px,15.35%,204px) minmax(0,1fr);background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#app{width:calc(100% - 32px);height:calc(100vh - 32px);height:calc(100dvh - 32px);margin:16px auto;display:grid;grid-template-columns:clamp(180px,15.35%,232px) minmax(0,1fr);background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 aside,.workspace,.inbox,main{display:flex;flex-direction:column;min-height:0;min-width:0}
 aside{border-right:1px solid var(--line);background:white;padding:0 12px 14px;overflow:auto;gap:14px}
 .brand{height:56px;flex:none;padding:0 8px;gap:10px;letter-spacing:-.04em;font-size:20px}
@@ -124,7 +124,7 @@ progress::-moz-progress-bar{background:var(--mint)}
 .empty button{margin:15px auto 0;color:var(--forest)}
 
 /* The list stays visible alongside the reader on wide screens. */
-.reading main{width:clamp(480px,49%,560px);border-left:1px solid var(--line);display:flex}
+.reading main{width:clamp(480px,49%,660px);border-left:1px solid var(--line);display:flex}
 .bar,.bottom{border-bottom:1px solid var(--line);padding:10px 18px;flex:none;background:white}
 .bar button{padding:7px;min-width:30px}
 .bar .row{gap:6px}
@@ -190,6 +190,14 @@ dialog select{display:block;margin-top:5px;width:100%;padding:10px}
 @container(max-width:375px){
  #tabs{gap:3px}
  #tabs button{padding-inline:5px;font-size:11.5px}
+}
+@media(min-width:1550px){
+ .top{grid-template-columns:1fr minmax(410px,34%) 1fr}
+ .mail,aside button,#query{font-size:14px}
+ .subject strong{font-size:15px}
+ .mail .sub,.mail time,.priority,#tabs button,.choices select{font-size:13px}
+ .mail{min-height:60px}
+ .columns,.mail{grid-template-columns:40% 17% 18% 15% 10%}
 }
 @media(max-height:790px) and (min-width:1050px){
  aside{gap:9px;padding-bottom:11px}
