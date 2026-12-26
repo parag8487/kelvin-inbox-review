@@ -1,0 +1,647 @@
+{
+  "mode": "historical_review_only",
+  "inbox_key": "79d1a17d8828d9b4ff912d230fc9a12ceeb7d80eb35bdc119719db544a74fca9",
+  "exported_at": "2026-12-11T07:00:00+05:30",
+  "review_note": "Evaluated at receipt in export local time. Verify sender and refresh ticket before using any draft.",
+  "snapshot_assumption": "Drafts require an export from the same calendar day as the email, at or before receipt, in the export’s time zone. This is a prototype assumption, not a client policy.",
+  "summary": {
+    "emails": 24,
+    "drafts": 8,
+    "queues": {
+      "dispatch": 3,
+      "refunds": 2,
+      "complaints": 3,
+      "draft": 8,
+      "accounts": 1,
+      "documents": 1,
+      "safety": 1,
+      "service_changes": 1,
+      "lookup": 2,
+      "sales": 1,
+      "booking": 1
+    },
+    "priorities": {
+      "normal": 17,
+      "high": 4,
+      "low": 2,
+      "urgent": 1
+    }
+  },
+  "items": [
+    {
+      "email_id": "m01",
+      "received": "2026-12-11T08:02:00+05:30",
+      "subject": "Where is my technician?",
+      "body": "My AC service was booked for today between 10 and 1. Nobody has called. Ticket SR-40112. Please tell me when he will come.",
+      "redactions": [],
+      "service_refs": [
+        "SR-40112"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40112",
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "dispatch_issue",
+        "status_query"
+      ],
+      "queue": "dispatch",
+      "priority": "normal",
+      "reason": "Received before the 10:00–13:00 window. Check technician contact if needed.",
+      "draft_reply": null,
+      "related_email_ids": [
+        "m07",
+        "m15"
+      ]
+    },
+    {
+      "email_id": "m02",
+      "received": "2026-12-11T08:15:00+05:30",
+      "subject": "Refund",
+      "body": "I returned the mixer grinder on 2 December, courier picked it up. Still no refund. Order KH-10001.",
+      "redactions": [],
+      "service_refs": [],
+      "order_refs": [
+        "KH-10001"
+      ],
+      "match": "missing",
+      "ticket": null,
+      "flags": [
+        "order_reference",
+        "refund"
+      ],
+      "queue": "refunds",
+      "priority": "normal",
+      "reason": "Check the order system. Refund data is unavailable.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m03",
+      "received": "2026-12-11T08:31:00+05:30",
+      "subject": "washing machine leaking AGAIN",
+      "body": "This is the third visit. Third. The technician replaced the same pipe twice and it is leaking again. If this is not fixed this week I am going to the consumer forum. SR-39877. Call me on [PHONE].",
+      "redactions": [
+        "phone"
+      ],
+      "service_refs": [
+        "SR-39877"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-39877",
+        "status": "closed",
+        "visit_date": "2026-12-04",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "closed_ticket_complaint",
+        "legal_threat",
+        "repeat_repair"
+      ],
+      "queue": "complaints",
+      "priority": "high",
+      "reason": "Escalate the threatened legal or consumer complaint to a supervisor.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m04",
+      "received": "2026-12-11T08:47:00+05:30",
+      "subject": "technician kab aayega",
+      "body": "Bhaiya mera fridge repair ka ticket SR-40130 hai, technician kab aayega? Kal se wait kar rahe hain.",
+      "redactions": [],
+      "service_refs": [
+        "SR-40130"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40130",
+        "status": "unassigned",
+        "visit_date": null,
+        "slot": null
+      },
+      "flags": [
+        "hinglish",
+        "status_query"
+      ],
+      "queue": "dispatch",
+      "priority": "normal",
+      "reason": "No technician assigned. Ask dispatch for availability.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m05",
+      "received": "2026-12-11T09:05:00+05:30",
+      "subject": "Status of my service request",
+      "body": "Hi, could you share the status of SR-40087? Thanks.",
+      "redactions": [],
+      "service_refs": [
+        "SR-40087"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40087",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "flags": [
+        "routine_enquiry",
+        "status_query"
+      ],
+      "queue": "draft",
+      "priority": "normal",
+      "reason": "Future visit in snapshot. Verify current schedule.",
+      "draft_reply": "Hi! Thanks for checking in about SR-40087. According to our 07:00 update on 11 Dec 2026, your technician was scheduled to visit on 12 Dec 2026 between 14:00 and 17:00.",
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m06",
+      "received": "2026-12-11T09:20:00+05:30",
+      "subject": "Invoice [INVOICE] – payment reminder",
+      "body": "Dear team, this is a reminder that invoice [INVOICE] for compressor spares (Lot 14) is overdue by 21 days. Kindly arrange payment. Regards, Accounts, [SUPPLIER].",
+      "redactions": [],
+      "service_refs": [],
+      "order_refs": [],
+      "match": "missing",
+      "ticket": null,
+      "flags": [
+        "payment"
+      ],
+      "queue": "accounts",
+      "priority": "low",
+      "reason": "Forward supplier payment enquiry to accounts.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m07",
+      "received": "2026-12-11T09:41:00+05:30",
+      "subject": "Re: Where is my technician?",
+      "body": "Following up on my earlier mail. Still nobody. SR-40112. It is 9:40 now.",
+      "redactions": [],
+      "service_refs": [
+        "SR-40112"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40112",
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "dispatch_issue",
+        "follow_up",
+        "status_query"
+      ],
+      "queue": "dispatch",
+      "priority": "normal",
+      "reason": "Received before the 10:00–13:00 window. Check technician contact if needed.",
+      "draft_reply": null,
+      "related_email_ids": [
+        "m01",
+        "m15"
+      ]
+    },
+    {
+      "email_id": "m08",
+      "received": "2026-12-11T10:02:00+05:30",
+      "subject": "Warranty claim documents",
+      "body": "Attaching my Aadhaar for the warranty claim as your technician asked. Aadhaar no [AADHAAR]. Ticket SR-40141. Invoice also attached.",
+      "redactions": [
+        "aadhaar"
+      ],
+      "service_refs": [
+        "SR-40141"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40141",
+        "status": "awaiting_documents",
+        "visit_date": null,
+        "slot": null
+      },
+      "flags": [
+        "documents"
+      ],
+      "queue": "documents",
+      "priority": "normal",
+      "reason": "Check documents in the approved channel. Attachments are unavailable here.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m09",
+      "received": "2026-12-11T10:18:00+05:30",
+      "subject": "When will my service happen",
+      "body": "Ticket SR-40155. Please confirm the date.",
+      "redactions": [],
+      "service_refs": [
+        "SR-40155"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40155",
+        "status": "scheduled",
+        "visit_date": "2026-12-15",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "routine_enquiry",
+        "status_query"
+      ],
+      "queue": "draft",
+      "priority": "normal",
+      "reason": "Future visit in snapshot. Verify current schedule.",
+      "draft_reply": "Hi! Thanks for checking in about SR-40155. According to our 07:00 update on 11 Dec 2026, your technician was scheduled to visit on 15 Dec 2026 between 10:00 and 13:00.",
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m10",
+      "received": "2026-12-11T10:33:00+05:30",
+      "subject": "Status",
+      "body": "SR-40102 status please",
+      "redactions": [],
+      "service_refs": [
+        "SR-40102"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40102",
+        "status": "awaiting_part",
+        "visit_date": null,
+        "slot": null
+      },
+      "flags": [
+        "routine_enquiry",
+        "status_query"
+      ],
+      "queue": "draft",
+      "priority": "normal",
+      "reason": "Part pending. No estimate supplied.",
+      "draft_reply": "Hi! Thanks for checking in about SR-40102. As of our update on 11 Dec 2026 at 07:00, we were still waiting for a part and didn’t have a visit date to share.",
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m11",
+      "received": "2026-12-11T10:59:00+05:30",
+      "subject": "Burning smell from the microwave",
+      "body": "The microwave started smelling of burning plastic while heating milk and the display went off. I have unplugged it. Is it safe to use? Do I need a technician? Model KMW-25, bought in October.",
+      "redactions": [],
+      "service_refs": [],
+      "order_refs": [],
+      "match": "missing",
+      "ticket": null,
+      "flags": [
+        "safety"
+      ],
+      "queue": "safety",
+      "priority": "urgent",
+      "reason": "Possible hazard. Escalate immediately for safety review.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m12",
+      "received": "2026-12-11T11:14:00+05:30",
+      "subject": "Service request status",
+      "body": "Can you tell me when SR-40099 is scheduled? I need to take leave from work.",
+      "redactions": [],
+      "service_refs": [
+        "SR-40099"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40099",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "routine_enquiry",
+        "status_query"
+      ],
+      "queue": "draft",
+      "priority": "normal",
+      "reason": "Future visit in snapshot. Verify current schedule.",
+      "draft_reply": "Hi! Thanks for checking in about SR-40099. According to our 07:00 update on 11 Dec 2026, your technician was scheduled to visit on 12 Dec 2026 between 10:00 and 13:00.",
+      "related_email_ids": [
+        "m22"
+      ]
+    },
+    {
+      "email_id": "m13",
+      "received": "2026-12-11T11:40:00+05:30",
+      "subject": "Cancel my service request",
+      "body": "Please cancel SR-40126, I got it fixed locally.",
+      "redactions": [],
+      "service_refs": [
+        "SR-40126"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40126",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "flags": [
+        "change_request"
+      ],
+      "queue": "service_changes",
+      "priority": "high",
+      "reason": "Verify ownership and process the requested change manually.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m14",
+      "received": "2026-12-11T12:05:00+05:30",
+      "subject": "Status update needed",
+      "body": "SR-4011 status please, booked on Monday.",
+      "redactions": [],
+      "service_refs": [
+        "SR-4011"
+      ],
+      "order_refs": [],
+      "match": "malformed",
+      "ticket": null,
+      "flags": [
+        "status_query"
+      ],
+      "queue": "lookup",
+      "priority": "normal",
+      "reason": "Request the complete SR number. Do not infer missing digits.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m15",
+      "received": "2026-12-11T12:22:00+05:30",
+      "subject": "Re: Re: Where is my technician?",
+      "body": "Third mail. SR-40112. I took the day off for this. Very disappointed.",
+      "redactions": [],
+      "service_refs": [
+        "SR-40112"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40112",
+        "status": "scheduled",
+        "visit_date": "2026-12-11",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "complaint",
+        "follow_up",
+        "status_query"
+      ],
+      "queue": "complaints",
+      "priority": "high",
+      "reason": "Customer expresses dissatisfaction. Review the service history.",
+      "draft_reply": null,
+      "related_email_ids": [
+        "m01",
+        "m07"
+      ]
+    },
+    {
+      "email_id": "m16",
+      "received": "2026-12-11T12:48:00+05:30",
+      "subject": "Partnership",
+      "body": "Hi, we run an AI customer support platform used by 200+ brands. Would love 15 minutes to show you how we can cut your ticket volume by 60%.",
+      "redactions": [],
+      "service_refs": [],
+      "order_refs": [],
+      "match": "missing",
+      "ticket": null,
+      "flags": [
+        "sales"
+      ],
+      "queue": "sales",
+      "priority": "low",
+      "reason": "Review commercial outreach outside customer support.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m17",
+      "received": "2026-12-11T13:10:00+05:30",
+      "subject": "Technician visit",
+      "body": "My service SR-40144 - is it confirmed for tomorrow?",
+      "redactions": [],
+      "service_refs": [
+        "SR-40144"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40144",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "14:00-17:00"
+      },
+      "flags": [
+        "routine_enquiry",
+        "status_query"
+      ],
+      "queue": "draft",
+      "priority": "normal",
+      "reason": "Future visit in snapshot. Verify current schedule.",
+      "draft_reply": "Hi! Thanks for checking in about SR-40144. According to our 07:00 update on 11 Dec 2026, your technician was scheduled to visit on 12 Dec 2026 between 14:00 and 17:00.",
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m18",
+      "received": "2026-12-11T13:36:00+05:30",
+      "subject": "Refund status KH-10002",
+      "body": "Returned the air fryer last week. When will I get my money back?",
+      "redactions": [],
+      "service_refs": [],
+      "order_refs": [
+        "KH-10002"
+      ],
+      "match": "missing",
+      "ticket": null,
+      "flags": [
+        "order_reference",
+        "refund",
+        "status_query"
+      ],
+      "queue": "refunds",
+      "priority": "normal",
+      "reason": "Check the order system. Refund data is unavailable.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m19",
+      "received": "2026-12-11T14:02:00+05:30",
+      "subject": "Status",
+      "body": "Hi, SR-40118, any update?",
+      "redactions": [],
+      "service_refs": [
+        "SR-40118"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40118",
+        "status": "scheduled",
+        "visit_date": "2026-12-13",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "routine_enquiry",
+        "status_query"
+      ],
+      "queue": "draft",
+      "priority": "normal",
+      "reason": "Future visit in snapshot. Verify current schedule.",
+      "draft_reply": "Hi! Thanks for checking in about SR-40118. According to our 07:00 update on 11 Dec 2026, your technician was scheduled to visit on 13 Dec 2026 between 10:00 and 13:00.",
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m20",
+      "received": "2026-12-11T14:25:00+05:30",
+      "subject": "Wrong technician behaviour",
+      "body": "The technician who came yesterday for SR-40093 was rude to my mother and asked for ₹500 extra in cash 'for parts'. Is this your policy?",
+      "redactions": [],
+      "service_refs": [
+        "SR-40093"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40093",
+        "status": "closed",
+        "visit_date": "2026-12-10",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "closed_ticket_complaint",
+        "misconduct"
+      ],
+      "queue": "complaints",
+      "priority": "high",
+      "reason": "Investigate reported technician conduct or charges.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m21",
+      "received": "2026-12-11T15:01:00+05:30",
+      "subject": "Service date?",
+      "body": "Ticket SR-40160, when is the visit?",
+      "redactions": [],
+      "service_refs": [
+        "SR-40160"
+      ],
+      "order_refs": [],
+      "match": "not_found",
+      "ticket": null,
+      "flags": [
+        "status_query"
+      ],
+      "queue": "lookup",
+      "priority": "normal",
+      "reason": "Check the live system for the reference absent from the export.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m22",
+      "received": "2026-12-11T15:30:00+05:30",
+      "subject": "Status please",
+      "body": "SR-40099 again. Is it tomorrow or not?",
+      "redactions": [],
+      "service_refs": [
+        "SR-40099"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40099",
+        "status": "scheduled",
+        "visit_date": "2026-12-12",
+        "slot": "10:00-13:00"
+      },
+      "flags": [
+        "follow_up",
+        "routine_enquiry",
+        "status_query"
+      ],
+      "queue": "draft",
+      "priority": "normal",
+      "reason": "Future visit in snapshot. Verify current schedule.",
+      "draft_reply": "Hi! Thanks for following up about SR-40099. According to our 07:00 update on 11 Dec 2026, your technician was scheduled to visit on 12 Dec 2026 between 10:00 and 13:00.",
+      "related_email_ids": [
+        "m12"
+      ]
+    },
+    {
+      "email_id": "m23",
+      "received": "2026-12-11T16:12:00+05:30",
+      "subject": "Geyser installation",
+      "body": "I want to book installation for a new geyser I bought from Amazon. How do I do that?",
+      "redactions": [],
+      "service_refs": [],
+      "order_refs": [],
+      "match": "missing",
+      "ticket": null,
+      "flags": [
+        "installation"
+      ],
+      "queue": "booking",
+      "priority": "normal",
+      "reason": "Check installation eligibility and booking instructions.",
+      "draft_reply": null,
+      "related_email_ids": []
+    },
+    {
+      "email_id": "m24",
+      "received": "2026-12-11T16:40:00+05:30",
+      "subject": "service request",
+      "body": "sr 40133 kab hoga please batao",
+      "redactions": [],
+      "service_refs": [
+        "SR-40133"
+      ],
+      "order_refs": [],
+      "match": "matched",
+      "ticket": {
+        "ticket": "SR-40133",
+        "status": "scheduled",
+        "visit_date": "2026-12-14",
+        "slot": "14:00-17:00"
+      },
+      "flags": [
+        "hinglish",
+        "routine_enquiry",
+        "status_query"
+      ],
+      "queue": "draft",
+      "priority": "normal",
+      "reason": "Future visit in snapshot. Verify current schedule.",
+      "draft_reply": "Namaste! 11 Dec 2026 ke 07:00 wale update ke hisaab se, aapki technician visit (SR-40133) 14 Dec 2026 ko 14:00 aur 17:00 ke beech scheduled thi.",
+      "related_email_ids": []
+    }
+  ]
+}

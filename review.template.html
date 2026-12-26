@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Kelvin · Inbox review</title>
+<style>
+:root {
+ --canvas:#fbfbfb;--surface:#fff;--ink:#111827;--muted:#606975;--line:#e7e9eb;--row-line:#eff0f2;
+ --table-head:#f8f9fa;--search:#f3f4f6;--forest:#13372e;--nav-active:#ecf0ee;
+ --butter:#fff3c6;--mint:#cef9e4;--lilac:#ede9fe;--blush:#ffe4e1;
+ --font:"Poppins","DM Sans","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+ --pad:22px
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 var(--font);font-variant-numeric:tabular-nums;color:var(--ink);background:var(--canvas)}
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:500}
+button,.row{display:flex;align-items:center;gap:8px}
+button{justify-content:center}
+button:disabled{cursor:default;opacity:.5}
+button:not(:disabled):hover,select:hover{background:var(--search)}
+:focus-visible{outline:2px solid #206b57;outline-offset:2px}
+svg{width:16px;height:16px;flex:none;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:16px;line-height:1.35;letter-spacing:-.02em;font-weight:600}
+h3{font-size:14px;font-weight:600}
+small,.sub{font-size:12px;color:var(--muted)}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.crop{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.plain{border:0;background:none;padding:6px}
+#app{width:min(1300px,100% - 48px);height:calc(100vh - 48px);height:calc(100dvh - 48px);margin:24px auto;display:grid;grid-template-columns:clamp(180px,15.35%,204px) minmax(0,1fr);background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+aside,.workspace,.inbox,main{display:flex;flex-direction:column;min-height:0;min-width:0}
+aside{border-right:1px solid var(--line);background:white;padding:0 12px 14px;overflow:auto;gap:14px}
+.brand{height:56px;flex:none;padding:0 8px;gap:10px;letter-spacing:-.04em;font-size:20px}
+.brand strong{font-weight:650}
+.brand>svg{width:30px;height:30px;border-radius:8px;padding:6px;fill:white;background:var(--forest);stroke:none}
+.kicker,.columns{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.kicker{padding:0 10px 7px}
+aside button{width:100%;justify-content:flex-start;border:none;padding:8px 10px;font-size:13px;font-weight:450;gap:9px;position:relative;min-height:35px;line-height:1.35;text-align:left}
+aside button+button{margin-top:1px}
+aside button svg{color:#505b62}
+aside button span{margin-left:auto;font-size:12px;color:var(--muted)}
+aside button.active,aside button.active:hover{color:var(--forest);background:var(--nav-active);font-weight:600}
+aside button.active svg,aside button.active span{color:inherit}
+aside button.active:before{content:"";position:absolute;left:0;height:18px;border-radius:3px;background:var(--forest);width:3px}
+.teams,aside footer{border-top:1px solid var(--line);padding-top:13px}
+.teams{flex:1;display:flex;flex-direction:column;min-height:90px}
+#queues{overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#d8ddda transparent}
+#queues button:focus-visible{outline-offset:-2px}
+aside footer{padding-top:8px}
+.progress{margin-top:10px;background:var(--forest);color:white;padding:13px 12px 15px;border-radius:11px;font-size:12px;font-weight:500}
+.progress .row{gap:3px}
+progress{height:4px;display:block;margin-top:11px;width:100%;border:0;background:#ffffff40;border-radius:9px;overflow:hidden;accent-color:var(--mint)}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--mint)}
+progress::-moz-progress-bar{background:var(--mint)}
+.top{display:grid;grid-template-columns:1fr minmax(200px,410px) 1fr;align-items:center;gap:15px;height:56px;flex:none;border-bottom:1px solid var(--line);padding:0 var(--pad)}
+.search{background:var(--search);border-radius:40px;padding:0 14px;height:34px;color:var(--muted);gap:9px}
+.search:focus-within{outline:2px solid var(--forest);outline-offset:2px}
+#query{background:none;border:0;outline:0;font-size:13px;color:var(--ink);min-width:0;width:100%}
+#query::placeholder{color:var(--muted)}
+.status{justify-self:end;gap:17px}
+#help{padding:5px}
+#help svg{width:18px;height:18px}
+#menu,#shade,#closeNav,main,.reading .overview{display:none}
+#content{display:flex;min-height:0;flex:1}
+.inbox{padding:20px var(--pad) var(--pad);flex:1;container-type:inline-size}
+.summary-title{margin-bottom:12px}
+#date{font-size:12px}
+#cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:21px}
+.card{padding:5px;display:block;min-width:0;border-radius:13px;text-align:left;font-weight:400}
+.card:hover:not(:disabled),.card[aria-pressed=true]{background:white;border-color:#96ada4}
+.card[aria-pressed=true]{box-shadow:0 0 0 1px var(--forest)}
+.panel{height:90px;display:flex;justify-content:space-between;align-items:flex-start;gap:3px;border-radius:9px;padding:14px;background:var(--tint)}
+.panel small{display:block;color:#42494c;margin-bottom:5px}
+.panel b{display:block;font-size:16px;font-weight:600;letter-spacing:-.025em}
+.ring{position:relative;width:36px;height:36px;display:grid;place-items:center;font-size:14px;font-weight:600;flex:none}
+.ring svg{position:absolute;width:100%;height:100%;transform:rotate(-90deg);color:var(--forest);stroke-width:1.8}
+.cardfoot{height:34px;padding:5px 5px 0 8px;font-size:12px;color:#424b55;gap:6px}
+.cardfoot svg{color:var(--forest)}
+.pill,.primary{color:white;background:var(--forest);border-color:var(--forest)}
+.pill{font-size:12px;padding:3px 13px;border-radius:50px;font-weight:500}
+.primary:not(:disabled):hover,.card:hover .pill{background:#235344}
+.tools{margin-bottom:13px}
+.count,.tag{font-size:12px;font-weight:500;border-radius:6px;background:var(--search);padding:2px 7px;color:#45505a}
+.choices{gap:8px}
+.choices select{font-size:12px;font-weight:500;appearance:none;padding:6px 27px 6px 11px;min-height:32px;width:100%}
+.choices label{position:relative}
+.choices svg{position:absolute;top:50%;right:8px;width:14px;transform:translateY(-50%);pointer-events:none}
+#tabs{gap:6px;margin-bottom:13px;flex-wrap:wrap}
+#tabs button{font-size:12px;border-radius:30px;padding:5px 13px;line-height:18px}
+#tabs .active{color:white;background:var(--ink);border-color:var(--ink)}
+#list{border:1px solid var(--line);border-radius:12px;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#dce0df transparent;scroll-padding-top:36px}
+.columns,.mail{display:grid;grid-template-columns:44% 16% 17% 14% 9%;align-items:center;padding:0 17px;text-align:left}
+.columns{background:var(--table-head);border-bottom:1px solid var(--line);height:36px;position:sticky;top:0;z-index:1}
+.columns span:last-child,.mail time{text-align:right}
+.mail{width:100%;font-weight:400;font-size:13px;min-height:55px;gap:0;border:0;border-radius:0}
+.mail+.mail{border-top:1px solid var(--row-line)}
+.mail:focus-visible{outline-offset:-3px}
+.mail:hover:not(:disabled){background:#f8fbfa}
+.mail[aria-current=true],.mail[aria-current=true]:hover{background:#edf6f1;box-shadow:inset 3px 0 var(--forest)}
+.mail .row{min-width:0}
+.subject{gap:11px;padding-right:14px}
+.subject strong,.subject .sub{display:block}
+.subject strong{font-size:14px;letter-spacing:-.01em;font-weight:500}
+.subject .sub{margin-top:1px}
+.subject .sub span{margin-left:6px}
+.subject .sub .rel{color:#315e52}
+.symbol{display:grid;place-items:center;border-radius:9px;width:32px;height:32px;flex:none;background:var(--search);color:#535e72}
+.symbol.safety{background:var(--blush);color:#a62f32}
+.symbol.complaints,.symbol.lookup{background:#fff1d5;color:#91560d}
+.symbol.service_changes,.symbol.accounts,.symbol.documents{background:var(--lilac);color:#654a93}
+.symbol.dispatch,.symbol.booking{background:#e6f0fe;color:#30679c}
+.symbol.draft,.symbol.refunds{background:#dcf8eb;color:#176750}
+.mail .ref,.mail .route{padding-right:6px;color:#34414a}
+.mail time{font-size:12px;color:var(--muted)}
+.priority{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;font-size:12px;line-height:16px;font-weight:500;text-transform:capitalize;border-radius:30px;justify-self:start}
+.priority:before{content:"";background:currentColor;width:6px;height:6px;border-radius:50%}
+.urgent{color:#a02632;background:#ffeded}.high{color:#8e500e;background:#fff3dc}.normal{color:#2e5c93;background:#ebf3ff}.low{color:#555e67;background:#f0f2f4}
+.empty{padding:32px 14px;text-align:center;color:var(--muted)}
+.empty button{margin:15px auto 0;color:var(--forest)}
+
+/* The list stays visible alongside the reader on wide screens. */
+.reading main{width:clamp(480px,49%,560px);border-left:1px solid var(--line);display:flex}
+.bar,.bottom{border-bottom:1px solid var(--line);padding:10px 18px;flex:none;background:white}
+.bar button{padding:7px;min-width:30px}
+.bar .row{gap:6px}
+#back{padding-left:1px;color:var(--forest);font-size:13px;gap:3px}
+#reading{min-height:0;overflow:auto;flex:1}
+article{padding:20px 22px;font-size:14px;overflow-wrap:anywhere}
+article h2{font-size:20px;letter-spacing:-.025em}
+.meta{margin:7px 0 15px}
+.body{line-height:1.55;font-size:15px;white-space:pre-line}
+.decision,.correction{border-radius:10px;background:var(--table-head);padding:13px 14px;margin-top:16px}
+.decision h3,.related h3,.reply-head h3{color:var(--forest)}
+.decision p,.correction small{margin-top:5px;line-height:1.5;font-size:13px;display:block}
+.alert{background:#fff1ef}
+.alert h3{color:#942b31}
+.correction{background:#edf9f2;color:var(--forest)}
+.ticket,.related,.draft-editor{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.ticket b{display:block;font-size:13px;font-weight:500;margin-top:2px}
+.tags{margin-top:12px;gap:6px}
+.related small{display:block;margin:4px 0}
+.jump{width:100%;justify-content:flex-start;border:0;padding:9px;color:var(--forest);background:var(--table-head);margin-top:6px;font-size:13px;text-align:left}
+.jump svg:last-child{margin-left:auto}
+.jump time{white-space:nowrap}
+.draft-editor button{font-size:12px;color:var(--forest);padding:5px 8px}
+textarea{display:block;resize:vertical;width:100%;font:inherit;font-size:15px;line-height:1.55;padding:11px 12px;border:1px solid #cbd5d1;border-radius:9px;margin:9px 0;min-height:106px}
+.note{margin-top:13px}
+.bottom{border:0;border-top:1px solid var(--line);padding:14px 18px}
+.bottom button{font-size:13px;min-height:38px}
+dialog{max-width:min(500px,92vw);padding:24px;border:1px solid var(--line);border-radius:15px;color:var(--ink)}
+dialog::backdrop,#shade{background:#11182755}
+dialog p{margin-top:13px;line-height:1.5}
+dialog label{display:block;font-weight:500;margin-top:15px}
+dialog select{display:block;margin-top:5px;width:100%;padding:10px}
+.actions{margin-top:20px}
+#toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:var(--forest);padding:10px 16px;color:white;border-radius:8px;z-index:5;pointer-events:none;width:max-content;max-width:92vw}
+@container (max-width:880px){
+ .panel{padding:12px 10px}
+ .panel b{font-size:15px}
+ .cardfoot{padding-inline:4px}
+ .cardfoot .row{gap:4px}
+}
+@container (max-width:790px){
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel{height:74px}
+ .columns{display:none}
+ #list{scroll-padding-top:0}
+ .mail{grid-template-columns:minmax(0,1fr) auto;gap:5px 8px;padding:11px 13px;min-height:74px;grid-template-areas:"subject time" "facts priority"}
+ .subject{grid-area:subject;padding:0;gap:9px}
+ .mail time{grid-area:time;max-width:80px}
+ .mail .ref,.mail .route{grid-area:facts;font-size:12px}
+ .mail .ref{display:none}
+ .mail .route{padding-left:41px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mail .route[data-ref]::after{content:" · " attr(data-ref);color:var(--muted)}
+ .mail .priority{grid-area:priority;justify-self:end}
+}
+@container (max-width:490px){
+ .tools{flex-wrap:wrap;gap:10px}
+ .choices{width:100%}
+ .choices label{flex:1}
+ .choices select{width:100%}
+ #tabs{gap:4px}
+ #tabs button{padding:4px 8px}
+}
+@container(max-width:375px){
+ #tabs{gap:3px}
+ #tabs button{padding-inline:5px;font-size:11.5px}
+}
+@media(max-height:790px) and (min-width:1050px){
+ aside{gap:9px;padding-bottom:11px}
+ .teams{padding-top:10px}
+ aside button{min-height:32px;padding-block:6px}
+ .inbox{padding-block:16px}
+ #cards{margin-bottom:16px}
+ .panel{height:84px}
+}
+@media(max-width:1049px){
+ #app{margin:0;width:100%;height:100dvh;display:flex;border:0;border-radius:0}
+ .workspace{flex:1}
+ #menu,#closeNav{display:flex;min-width:44px}
+ aside{display:none;position:fixed;inset:0 auto 0 0;width:min(285px,87vw);z-index:4;padding-top:6px}
+ #closeNav{width:auto;margin-left:auto}
+ .open aside{display:flex}
+ .open #shade{display:block;position:fixed;inset:0;z-index:3}
+ .reading main{width:50%}
+ .top{padding-left:8px}
+}
+@media(max-width:900px){
+ .reading .inbox,.reading .top{display:none}
+ .reading main{width:100%;border:0}
+ article{max-width:670px;margin:auto}
+ .top{grid-template-columns:auto 1fr auto}
+ .status{gap:4px}
+}
+@media(max-width:840px),(max-height:610px){
+ /* The sticky header must reach the top edge when the entire inbox scrolls. */
+ .inbox{display:block;overflow:auto;padding-top:0;scroll-padding-top:36px}
+ .overview,.reading .tools{padding-top:16px}
+ #list{overflow:visible;border-radius:12px}
+ .columns{border-radius:12px 12px 0 0}
+ .mail:first-of-type{border-top-left-radius:11px;border-top-right-radius:11px}
+ .mail:last-of-type{border-bottom-left-radius:11px;border-bottom-right-radius:11px}
+}
+@media(max-width:1049px),(pointer:coarse){
+ button,aside button,.bar button,.bottom button,.choices select,dialog select,#query{min-height:44px}
+ .bar button,#help,#close,.draft button,.actions button{min-width:44px}
+ #closeNav{justify-content:center}
+ .teams{min-height:155px}
+ .choices select{padding-right:30px}
+ .top{min-height:60px}
+ .search{height:44px}
+ .bar{padding-block:6px}
+ .cardfoot{height:37px}
+ #tabs button{padding-inline:10px;min-width:44px}
+}
+@media(max-width:650px){
+ :root{--pad:15px}
+ .top{grid-template-columns:auto 1fr auto;grid-template-rows:44px 44px;height:auto;gap:5px 0;padding:5px 14px 12px}
+ .top .row:first-child{gap:3px}
+ #menu{margin-left:-10px}
+ .search{grid-row:2;grid-column:1/-1}
+ .status{grid-column:3;grid-row:1}
+ #help{margin-right:-9px}
+ #query,textarea{font-size:16px}
+ #cards{gap:8px;margin-bottom:17px}
+ .panel{height:72px;padding:10px 9px}
+ .panel small{font-size:11px}
+ .panel b{font-size:14px}
+ .cardfoot{padding:4px 3px 0;height:33px;font-size:11px}
+ .cardfoot .row{gap:4px}
+ .pill{font-size:11px;padding:3px 9px}
+ .ring{width:32px;height:32px;font-size:13px}
+ .tools{margin-bottom:6px}
+ #tabs{gap:4px;margin-bottom:10px}
+ #tabs button{padding:0 5px;font-size:12px;min-width:44px}
+ .mail{padding:10px;gap:4px 5px}
+ .mail .subject{gap:7px}
+ .mail .subject .crop{white-space:normal;overflow-wrap:anywhere}
+ .symbol{width:28px;height:28px}
+ .mail .route{padding-left:35px}
+ .priority{padding:3px 7px}
+ .bar{padding:5px 10px}
+ .bar .row{gap:2px}
+ .bar button{padding:5px}
+ .bottom{padding:11px 12px max(11px,env(safe-area-inset-bottom))}
+ .bottom button{padding:8px 10px;gap:6px}
+ article{padding:18px 15px}
+ .ticket{gap:12px 8px}
+ .ticket>div{width:47%}
+ .draft-editor button{padding:6px}
+ .jump{flex-wrap:wrap;gap:6px}
+ .jump .crop{max-width:52%}
+ dialog{padding:17px}
+}
+@media(max-width:374px){
+ .cardfoot svg{display:none}
+ .panel{padding:8px 6px;height:82px}
+ .panel small{line-height:1.25}
+ .bar #position{display:none}
+ .bottom button{font-size:12px}
+ #tabs button{padding-inline:4px;font-size:11px}
+}
+@media(max-width:355px){
+ #tabs{display:grid;grid-template-columns:repeat(6,1fr)}
+ #tabs button{grid-column:span 2}
+ #tabs button:nth-last-child(-n+2){grid-column:span 3}
+}
+@media(max-width:460px){
+ .bar.missing #position{display:none}
+ #when{margin-left:4px}
+}
+@media(min-width:901px) and (max-height:810px){
+ article{padding:14px 19px}
+ .meta{margin:5px 0 10px}
+ .decision,.correction{padding:10px 12px;margin-top:11px}
+ .ticket,.related,.draft-editor{margin-top:11px;padding-top:9px}
+ .decision p,.related small{margin-top:3px}
+ textarea{margin:6px 0}
+ .related small{margin-bottom:2px}
+ .jump{margin-top:4px}
+ .bottom{padding-block:10px}
+ .bar{padding-block:7px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="shade"></div>
+<aside id="sidebar" aria-label="Navigation">
+ <div class="brand row"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 3h9v34H2zM14 16 27 3h11L20 21l-6 6zM15 31l6-6 13 12H22z"/></svg><strong>Kelvin</strong><button id="closeNav" aria-label="Close menu"></button></div>
+ <nav aria-label="Views"><div class="kicker">Workspace</div><div id="views"></div></nav>
+ <nav class="teams" aria-label="Queues"><div class="kicker">Queues</div><div id="queues"></div></nav>
+ <footer>
+  <button id="rules">Review rules</button><button id="download" disabled></button>
+  <div class="progress"><div class="row between"><span>Review progress</span><span id="total"></span></div><progress id="meter" aria-label="Review progress"></progress></div>
+ </footer>
+</aside>
+<div class="workspace" id="workspace">
+ <header class="top">
+  <div class="row"><button id="menu" class="plain" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu"></button><h1>Review queue</h1></div>
+  <label class="row search"><input type="search" id="query" aria-label="Search emails or ticket IDs" placeholder="Search emails or ticket IDs" autocomplete="off"></label>
+  <div class="row status sub"><span id="local" class="row"></span><button id="help" class="plain" title="Review rules" aria-label="Review rules"></button></div>
+ </header>
+ <div id="content">
+  <section class="inbox" id="inbox" aria-labelledby="heading">
+   <section class="overview" aria-labelledby="overviewTitle">
+    <div class="summary-title row between"><h2 id="overviewTitle">Inbox overview</h2><span class="row sub" id="date"></span></div>
+    <div id="cards"></div>
+   </section>
+   <div class="row between tools">
+    <div class="row"><h2 id="heading" tabindex="-1">All emails</h2><span id="count" class="count" aria-live="polite"></span></div>
+    <div class="row choices">
+     <label><select id="priority" aria-label="Filter by priority"><option value="">All priorities</option><option>Urgent</option><option>High</option><option>Normal</option><option>Low</option></select></label>
+     <label><select id="sort" aria-label="Sort emails"><option value="priority">Priority first</option><option value="old">Oldest first</option><option value="new">Newest first</option></select></label>
+    </div>
+   </div>
+   <nav id="tabs" class="row" aria-label="Quick filters"></nav>
+   <div id="list" role="group" aria-label="Emails"></div>
+  </section>
+  <main id="reader" aria-label="Email reader">
+   <header class="bar row between">
+    <div class="row"><button id="back" class="plain">Back</button><span id="badge"></span><span class="sub" id="when"></span></div>
+    <div class="row sub"><span id="position"></span><button id="prev" class="plain" aria-label="Previous email"></button><button id="next" class="plain" aria-label="Next email"></button></div>
+   </header>
+   <div id="reading"></div>
+   <footer class="bottom row between"><button id="correct">Correct routing</button><button class="primary" id="mark"></button></footer>
+  </main>
+ </div>
+</div>
+</div>
+<dialog id="routing" aria-labelledby="routingTitle">
+ <form id="routeForm">
+  <h2 id="routingTitle">Correct routing</h2>
+  <p id="original"></p>
+  <label>Queue<select id="routeQueue"></select></label>
+  <label>Priority<select id="routePriority"></select></label>
+  <p class="sub">Only this email changes. Review status stays separate. No reply or escalation is sent.</p>
+  <div class="row between actions"><button type="button" id="cancelRoute">Cancel</button><button class="primary" id="saveRoute">Save correction</button></div>
+ </form>
+</dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+ <div class="row between"><h2 id="aboutTitle">Review rules</h2><button id="close" aria-label="Close rules"></button></div>
+ <p id="snapshot"></p>
+ <p><b>Same-day assumption.</b> <span id="assumption"></span></p>
+ <p><b>Dispatch.</b> Before and during a visit window, arrival questions have normal priority. At the end of the window they become high priority. Safety concerns and complaints take precedence.</p>
+ <p><b>Related emails.</b> Links use exact service references. Sender identity is unknown. Each message has its own review status.</p>
+ <p><b>Draft eligibility.</b> The subject and body must be consistent with a routine status or scheduling enquiry. Unrecognised details require human review.</p>
+ <p><b>Privacy.</b> Patterns mask common mobile, Aadhaar, PAN, email and numbered address formats. Check for missed details, especially in free-form addresses.</p>
+ <p><b>Corrections.</b> Change a queue or priority locally, then export corrections to compare original and corrected decisions. Returning both fields to their original values removes the correction.</p>
+ <p><b>Local only.</b> Review marks stay in this browser where storage is available. Draft edits last until reload. No emails, tickets or escalations are sent or updated.</p>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<script type="application/json" id="report">%%REPORT%%</script>
+<script>
+
+"use strict";
+const $ = id => document.getElementById(id);
+const report = JSON.parse($("report").textContent);
+const originals = new Map(report.items.map(x=>[x.email_id,x]));
+const items = report.items.map(x=>({...x})), byId = new Map(items.map(x=>[x.email_id,x]));
+const paths = {
+ help:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2.2C13 12 12 12 12 14m0 3v.1",
+ down:"m6 9 6 6 6-6",
+ download:"M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4",
+ document:"M6 3h8l5 5v13H5V3zM14 3v6h5M9 13h6m-6 4h4",
+ complaints:"M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-6 4V5a1 1 0 0 1 1-1M12 8v3m0 2.5v.1",
+ dispatch:"M3 6h11v11H8m-4 0H2V6m12 4h4l4 4v3h-2m-6 0h2M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
+ refunds:"M4 6v5h5M4 11a8 8 0 1 1 2 7M10 9h4m-4 3h4m-4 4 2-4V9",
+ calendar:"M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M8 14h2m4 0h2m-8 3h2",
+
+ inbox:"M3 14 6 4h12l3 10v6H3z M3 14h5l2 3h4l2-3h5",
+ alert:"M12 3 2 21h20z M12 10v4m0 3v.1",
+ draft:"M15 5l4 4M4 20l4-1L21 6l-4-4L4 15z",
+ check:"M4 12l5 5L20 6", done:"M21 12a9 9 0 1 1-4-7M8 11l4 4 9-11",
+ book:"M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2v15",
+ search:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6",
+ lock:"M6 10h12v11H6zM8 10V7a4 4 0 1 1 8 0v3M12 14v3",
+ left:"M15 6l-6 6 6 6",right:"M9 6l6 6-6 6",close:"M6 6l12 12M6 18 18 6",
+ link:"M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2",
+ ticket:"M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M15 5v3m0 3v2m0 3v3",
+ mail:"M2 5h20v14H2zM2 6l10 8L22 6",
+ menu:"M3 5h18M3 12h18M3 19h18",
+ copy:"M9 9h12v12H9zM5 15H3V3h12v2",
+ undo:"M8 5 3 10l5 5M4 10h10a6 6 0 0 1 6 6v3",
+ clock:"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l4 2",
+ pending:"M3 4h18v16H3zM3 9h18M8 4v5",
+ folder:"M3 5h7l2 2h9v13H3z",
+ shield:"M12 2 4 5v7q1 6 8 10 7-4 8-10V5zM12 7v5m0 3v.25",
+};
+const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+const escapeText = v => String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const nice = v => v.replaceAll("_"," ").replace(/^./, c=>c.toUpperCase());
+const names = {draft:"Drafts",safety:"Safety",lookup:"Ticket lookup",booking:"Booking",service_changes:"Service changes"};
+const queue = x => names[x.queue] || nice(x.queue);
+const badge = x => `<span class="priority ${x.priority}">${x.priority}</span>`;
+const parsedTimes = new Map();
+function timestamp(iso){
+ if(parsedTimes.has(iso))return parsedTimes.get(iso);
+ const match=typeof iso==="string" && /^(\d{4}-\d{2}-\d{2})[T ](\d\d:\d\d)(?::[0-5]\d(?:\.\d+)?)?(Z|[+-]\d\d:[0-5]\d)$/.exec(iso);
+ const millis=match?Date.parse(iso.replace(" ","T")):NaN;
+ let result=null;
+ if(Number.isFinite(millis)&&Number(match[2].slice(0,2))<24){
+   // Preserve the civil day and clock from the source, regardless of the browser time zone.
+   const date=new Date(match[1]+"T12:00:00Z");
+   if(Number.isFinite(+date)&&date.toISOString().slice(0,10)===match[1]){
+     result={millis,clock:match[2],zone:match[3]==="Z"?"UTC":"UTC"+match[3],
+       day:date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"})};
+   }
+ }
+ parsedTimes.set(iso,result);
+ return result;
+}
+const clock=iso=>timestamp(iso)?.clock??"Time unavailable";
+function receivedTime(iso){
+ const t=timestamp(iso);
+ return t?t.day+" at "+t.clock+" ("+t.zone+")":"Time unavailable";
+}
+const snapshot=timestamp(report.exported_at);
+const snapshotLabel=snapshot?"Ticket snapshot · "+receivedTime(report.exported_at):"Snapshot time unavailable";
+function byTime(a,b,descending){
+ const first=timestamp(a.received),second=timestamp(b.received);
+ if(!first||!second)return Number(!!second)-Number(!!first);
+ return descending?second.millis-first.millis:first.millis-second.millis;
+}
+const rank = {urgent:0, high:1, normal:2, low:3};
+const storageKey = "kelvin.review.v2:"+report.inbox_key;
+const routeOptions = ["safety","complaints","service_changes","dispatch","refunds","documents","lookup","booking","accounts","sales","manual","draft"];
+const corrections = new Map();
+const edits = new Map();
+let reviewed = new Set(), persistent = true;
+try{
+ const saved = JSON.parse(localStorage.getItem(storageKey)||"{}");
+ reviewed = new Set((saved.reviewed||[]).filter(id=>byId.has(id)));
+ for(const record of saved.corrections||[]){
+   const x=byId.get(record.email_id), c=record.correction;
+   if(!x || x.queue!==record.original.queue || x.priority!==record.original.priority ||
+       !routeOptions.includes(c.queue) || !Object.hasOwn(rank,c.priority))continue;
+   corrections.set(x.email_id,record);
+   x.queue=c.queue; x.priority=c.priority;
+ }
+}catch{persistent=false}
+function saveProgress(){
+ try{
+   localStorage.setItem(storageKey,JSON.stringify({reviewed:[...reviewed],corrections:[...corrections.values()]}));
+   persistent=true;
+ }catch{persistent=false}
+}
+let view="all", current, visible=[], timer;
+const isDone = x=>reviewed.has(x.email_id);
+const views = [
+ ["all","All emails","inbox",()=>true],
+ ["pending","Unreviewed","clock",x=>!isDone(x)],
+ ["urgent","Urgent & high","alert",x=>rank[x.priority]<2],
+ ["draft","Drafts","draft",x=>x.queue==="draft"],
+ ["reviewed","Reviewed","done",isDone]
+];
+
+const symbols={safety:"shield",complaints:"complaints",dispatch:"dispatch",service_changes:"calendar",
+ refunds:"refunds",documents:"document",lookup:"search",booking:"pending",draft:"document",accounts:"ticket",sales:"mail"};
+const queues=routeOptions.filter(q=>q!=="draft").map(q=>
+ [q,queue({queue:q}),symbols[q]||"folder",x=>x.queue===q]);
+const nav=[...views,...queues];
+const cards=[
+ ["pending","butter","Work left","clock","Pending"],
+ ["draft","mint","Suggested replies","document","Verify first"],
+ ["reviewed","lilac","Progress","done","Completed"],
+ ["urgent","blush","Priority","alert","Check first"]
+];
+let origin=null;
+function notify(text){
+ clearTimeout(timer);
+ $("toast").textContent=text; $("toast").hidden=false;
+ timer=setTimeout(()=>$("toast").hidden=true,2600);
+}
+function renderNavigation(){
+ const counts=new Map(nav.map(([key,,,test])=>[key,items.filter(test).length]));
+ const pressed=key=>`data-view="${key}" class="${key===view?"active":""}" aria-pressed="${key===view}"`;
+ const side=([key,label,symbol])=>`<button ${pressed(key)}>${icon(symbol)}${label}<span>${counts.get(key)}</span></button>`;
+ $("views").innerHTML=views.map(side).join("");
+ $("queues").innerHTML=queues.filter(([key])=>counts.get(key)||key===view).map(side).join("");
+ $("tabs").innerHTML=views.map(([key,label])=>`<button ${pressed(key)}>${key==="all"?"All":label}</button>`).join("");
+ $("cards").innerHTML=cards.map(([key,tint,context,symbol,footer])=>{
+   const [,label]=views.find(([name])=>name===key);
+   const count=counts.get(key);
+   const ring=items.length?`<svg viewBox="0 0 38 38" aria-hidden="true">
+    <circle cx="19" cy="19" r="17.5" opacity=".14"/>
+    ${count?`<circle cx="19" cy="19" r="17.5" pathLength="100" stroke-dasharray="${100*count/items.length} 100"/>`:""}</svg>`:"";
+   return `<button class="card" data-view="${key}" aria-label="View ${label}, ${count} emails" aria-pressed="${view===key}">
+     <span class="panel" style="--tint:var(--${tint})"><span><small>${context}</small><b>${label}</b></span>
+     <span class="ring">${ring}${count}</span></span>
+     <span class="row cardfoot between"><span class="row">${icon(symbol)}${footer}</span><span class="pill">View</span></span></button>`;
+ }).join("");
+ $("meter").max=items.length||1; $("meter").value=reviewed.size;
+ $("total").textContent=reviewed.size+" / "+items.length;
+ $("download").disabled=!corrections.size;
+ $("download").innerHTML=icon("download")+"Export corrections"+(corrections.size?`<span>${corrections.size}</span>`:"");
+ $("local").innerHTML=icon("lock")+(persistent?"Local only":"Session only");
+}
+function listRow(x){
+ const id=escapeText(x.email_id), related=x.related_email_ids.length;
+ const ref=escapeText([...x.service_refs,...x.order_refs].join(", "));
+ const state=isDone(x)?"Reviewed":"Unreviewed";
+ return `<button class="mail" data-id="${id}" aria-current="${!!origin&&current===x.email_id}">
+  <span class="subject row"><span class="symbol ${x.queue}">${icon(symbols[x.queue]||"mail")}</span>
+   <span class="crop"><strong class="crop">${escapeText(x.subject)}</strong>
+    <span class="sub crop">${id} · ${state}${related?`<span class="rel">· ${related} related</span>`:""}${corrections.has(x.email_id)?" · Corrected":""}</span>
+   </span>
+  </span>
+  <span class="ref crop">${ref||"—"}</span>
+  <span class="route crop" ${ref?`data-ref="${ref}"`:""}>${queue(x)}</span>
+  ${badge(x)}<time>${clock(x.received)}</time>
+ </button>`;
+}
+function filtered(){
+ const [,label,,test]=nav.find(entry=>entry[0]===view);
+ $("heading").textContent=label;
+ const query=$("query").value.trim().toLowerCase(),priority=$("priority").value.toLowerCase();
+ const sort=$("sort").value;
+ return items.filter(x=>test(x)&&(!priority||priority===x.priority)&&
+   [x.email_id,x.subject,x.body,...x.service_refs,...x.order_refs,queue(x)].join(" ").toLowerCase().includes(query))
+   .sort((a,b)=>(sort==="priority"&&rank[a.priority]-rank[b.priority])||byTime(a,b,sort==="new"));
+}
+function visibleRow(id){
+ return [...$("list").querySelectorAll(".mail")].find(b=>b.dataset.id===id);
+}
+function render(){
+ $("app").classList.toggle("reading",!!origin);
+ renderNavigation();
+ visible=filtered();
+ $("count").textContent=visible.length;
+ $("list").innerHTML=visible.length?
+  `<div class="columns" aria-hidden="true"><span>Subject</span><span>Ticket</span><span>Queue</span><span>Priority</span><span>Time</span></div>`+
+  visible.map(listRow).join(""):
+  `<div class="empty">No emails match these filters.<button id="clear">Clear filters</button></div>`;
+ if(!origin)return;
+ const index=visible.findIndex(x=>x.email_id===current);
+ if(index===-1){closeReader();return}
+ $("position").textContent=`${index+1} of ${visible.length}`;
+ $("prev").disabled=index===0;
+ $("next").disabled=index===visible.length-1;
+ const row=visibleRow(current);
+ if(row && row.offsetHeight){
+   row.scrollIntoView({block:"nearest"});
+   const list=$("list");
+   // Align compact rows where possible when switching from the full table.
+   if(list.scrollTop>0 && list.scrollTop+list.clientHeight<list.scrollHeight){
+     const top=row.getBoundingClientRect().top-list.getBoundingClientRect().top;
+     if(top+row.offsetHeight>=list.clientHeight-1)list.scrollTop+=top%row.offsetHeight;
+   }
+ }
+ detail(visible[index]);
+}
+function resetView(key){
+ view=key; $("query").value=""; $("priority").value="";
+}
+function showView(key){
+ const source=document.activeElement?.parentElement?.id;
+ const wasMenu=$("app").classList.contains("open");
+ setMenu(false);
+ origin=null; current=null; resetView(key); render();
+ $("inbox").scrollTop=$("list").scrollTop=0;
+ if(!wasMenu&&["views","queues","tabs","cards"].includes(source)){
+   $(source).querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+ }else $("heading").focus({preventScroll:true});
+}
+function capture(id){
+ return {id,view,query:$("query").value,priority:$("priority").value,sort:$("sort").value,
+  top:$("list").scrollTop,outer:$("inbox").scrollTop};
+}
+function choose(id){
+ if(!byId.has(id))return;
+ if(!origin)origin=capture(id);
+ if(!visible.some(x=>x.email_id===id))resetView("all");
+ current=id;render();
+ $("back").focus({preventScroll:true});
+}
+function closeReader(){
+ if(!origin)return;
+ const saved=origin;
+ origin=null;current=null;view=saved.view;
+ $("query").value=saved.query;$("priority").value=saved.priority;$("sort").value=saved.sort;
+ render();
+ $("list").scrollTop=saved.top;$("inbox").scrollTop=saved.outer;
+ (visibleRow(saved.id)||$("clear")||$("heading")).focus({preventScroll:true});
+}
+function ticketInfo(x){
+ const t=x.ticket;
+ if(!t){
+  const missing={missing:"No service reference",malformed:"Incomplete reference",not_found:"Missing from export",duplicate:"Duplicate records",multiple:"Multiple references"};
+  const refs=[...x.service_refs,...x.order_refs].join(", ");
+  return `<div class="ticket row sub">${icon("ticket")}${escapeText(refs)} ${missing[x.match]||"No matching ticket"}</div>`;
+ }
+ const fields=[["Service ticket",t.ticket],["Status",nice(t.status||"unknown")],["Visit date",t.visit_date||"None"],["Window",t.slot||"None"]];
+ return `<div class="ticket row between wrap">${fields.map(([key,val])=>`<div><small>${key}</small><b>${escapeText(val)}</b></div>`).join("")}</div>`;
+}
+function links(x){
+ if(!x.related_email_ids.length)return "";
+ return `<section class="related"><h3 class="row">${icon("link")}Related by service ticket</h3>
+ <small>Same ticket, sender unknown. Review each email separately.</small>`+
+ x.related_email_ids.map(id=>{
+   const other=byId.get(id);
+   return `<button class="jump" data-jump="${escapeText(id)}"><span>${escapeText(id)}</span><time>${clock(other.received)}</time>
+   <span class="crop">${escapeText(other.subject)}</span>${isDone(other)?icon("done"):""}${icon("right")}</button>`;
+ }).join("")+"</section>";
+}
+function detail(x){
+ const original=originals.get(x.email_id), changed=corrections.has(x.email_id);
+ const urgent=x.priority==="urgent", draft=x.queue==="draft"&&x.draft_reply;
+ const title=x.queue==="safety"?"Safety escalation":x.queue==="draft"?"Draft for review":queue(x)+" review";
+ const tags=x.flags.map(f=>`<span class="tag">${escapeText(nice(f))}</span>`).join("");
+ $("correct").textContent=changed?"Edit correction":"Correct routing";
+ $("badge").innerHTML=badge(x);
+ const received=timestamp(x.received);
+ $("when").textContent=clock(x.received);
+ $("when").closest(".bar").classList.toggle("missing",!received);
+ $("mark").innerHTML=isDone(x)?icon("undo")+"Reopen review":icon("check")+"Mark reviewed";
+ $("reading").innerHTML=`<article>
+ <h2>${escapeText(x.subject)}</h2>
+ <div class="row meta sub wrap">${escapeText(x.email_id)}${received?` · ${received.day} (${received.zone})`:""}
+ ${isDone(x)?'<span class="tag">Reviewed</span>':""}
+ ${x.redactions.map(f=>`<span class="tag">${escapeText(nice(f))} masked</span>`).join("")}</div>
+ <p class="body">${escapeText(x.body)}</p>
+ ${changed?`<div class="correction"><b>Corrected to ${queue(x)} · ${nice(x.priority)}</b>
+ <small>Original recommendation · ${queue(original)} · ${nice(original.priority)}. ${escapeText(original.reason)}</small></div>`:""}
+ <section class="decision ${urgent?"alert":""}">
+  <h3 class="row">${icon(urgent?"alert":symbols[x.queue]||"folder")}${title}</h3>
+  <p>${changed?"The reviewer selected this route.":escapeText(x.reason)}</p>
+  ${draft?"":`<small>Manual handling required. ${x.draft_reply?"Original draft withheld.":"No reply drafted."}</small>`}
+ </section>
+ ${ticketInfo(x)}
+ ${draft?`<section class="draft-editor"><div class="row reply-head between wrap">
+ <h3 class="row">${icon("draft")}Suggested reply</h3><div class="row"><button id="reset">Reset</button><button id="copy">${icon("copy")}Copy draft</button></div></div>
+ <textarea aria-label="Suggested reply" id="reply" rows="3"></textarea>
+ <div class="sub">Verify the sender and ticket before use. Edits last until reload.</div></section>`:""}
+ ${links(x)}
+ ${tags?`<div class="tags row wrap">${tags}</div>`:""}
+ <p class="note row sub">${icon("clock")}${snapshotLabel}</p>
+ <p class="note row sub">${icon("lock")}${persistent?"Local only":"Session only"} · No email will be sent</p>
+ </article>`;
+ $("reading").scrollTop=0;
+ if(!draft)return;
+ const field=$("reply");
+ field.value=edits.get(current)??draft;
+ function resize(){field.style.height="auto";field.style.height=Math.max(106,field.scrollHeight+3)+"px"}
+ resize();
+ field.oninput=()=>{edits.set(current,field.value);$("copy").disabled=!field.value.trim()};
+ $("copy").disabled=!field.value.trim();
+ $("reset").onclick=()=>{edits.delete(current);field.value=draft;resize();$("copy").disabled=false};
+ $("copy").onclick=async()=>{
+   try{await navigator.clipboard.writeText(field.value);notify("Draft copied")}
+   catch{field.focus();field.select();notify("Use your device’s copy command on the selected text")}
+ };
+}
+$("app").addEventListener("click",e=>{
+ const button=e.target.closest("button");
+ if(!button)return;
+ const {view:key,id,jump}=button.dataset;
+ if(key)showView(key);
+ if(id||jump)choose(id||jump);
+ if(button.id==="clear")showView("all");
+});
+$("routeQueue").innerHTML=routeOptions.map(q=>`<option value="${q}">${queue({queue:q})}</option>`).join("");
+$("routePriority").innerHTML=Object.keys(rank).map(k=>`<option value="${k}">${nice(k)}</option>`).join("");
+function updateSave(){
+ const x=byId.get(current), original=originals.get(current);
+ const same=row=>row.queue===$("routeQueue").value&&row.priority===$("routePriority").value;
+ $("saveRoute").disabled=same(x);
+ $("saveRoute").textContent=same(original)&&!same(x)?"Restore original":"Save correction";
+}
+$("correct").onclick=()=>{
+ const x=byId.get(current), original=originals.get(current);
+ $("original").textContent=current+" · Original recommendation · "+queue(original)+" · "+nice(original.priority);
+ $("routeQueue").value=x.queue;
+ $("routePriority").value=x.priority;
+ updateSave(); $("routing").showModal();
+};
+$("cancelRoute").onclick=()=>$("routing").close();
+$("routeQueue").onchange=()=>{
+ if($("routeQueue").value==="safety")$("routePriority").value="urgent";
+ updateSave();
+};
+$("routePriority").onchange=updateSave;
+$("routeForm").onsubmit=e=>{
+ e.preventDefault();
+ const id=current, x=byId.get(id), original=originals.get(id);
+ x.queue=$("routeQueue").value; x.priority=$("routePriority").value;
+ const restored=x.queue===original.queue && x.priority===original.priority;
+ if(restored)corrections.delete(id);
+ else corrections.set(id,{
+   email_id:id, original:{queue:original.queue,priority:original.priority,reason:original.reason},
+   correction:{queue:x.queue,priority:x.priority}, corrected_at:new Date().toISOString()
+ });
+ saveProgress(); $("routing").close();
+ if(!filtered().some(row=>row.email_id===id))resetView("all");
+ render();
+ notify((restored?"Original routing restored":"Correction saved")+(persistent?"":" for this session"));
+};
+$("download").onclick=()=>{
+ const data={inbox_key:report.inbox_key,corrections:[...corrections.values()]};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");
+ a.href=url; a.download="corrections-"+report.inbox_key.slice(0,10)+".json"; a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+$("mark").onclick=()=>{
+ const id=current,clear=reviewed.has(id);
+ if(clear)reviewed.delete(id);else reviewed.add(id);
+ saveProgress();
+ const remaining=filtered();
+ if(!remaining.some(x=>x.email_id===id)){
+  const next=remaining[Math.min(visible.indexOf(byId.get(id)),remaining.length-1)];
+  if(next)current=next.email_id;
+ }
+ render();
+ notify(id+(clear?" reopened":" marked reviewed")+(persistent?"":" for this session"));
+};
+$("prev").onclick=()=>choose(visible[visible.indexOf(byId.get(current))-1].email_id);
+$("next").onclick=()=>choose(visible[visible.indexOf(byId.get(current))+1].email_id);
+$("query").oninput=$("sort").onchange=$("priority").onchange=()=>{
+ origin=null;current=null;render();
+ $("inbox").scrollTop=$("list").scrollTop=0;
+};
+for(const [id,name] of Object.entries({menu:"menu",closeNav:"close",prev:"left",next:"right",back:"left",close:"close",help:"help",rules:"book"}))$(id).insertAdjacentHTML("afterbegin",icon(name));
+$("query").insertAdjacentHTML("beforebegin",icon("search"));
+for(const selector of document.querySelectorAll(".choices select"))selector.insertAdjacentHTML("afterend",icon("down"));
+$("date").innerHTML=icon("calendar")+(snapshot?snapshot.day:snapshotLabel);
+$("date").title=snapshotLabel;
+$("snapshot").textContent=snapshotLabel+". "+report.review_note;
+$("assumption").textContent=report.snapshot_assumption;
+$("rules").onclick=$("help").onclick=()=>$("about").showModal();
+$("close").onclick=()=>$("about").close();
+function setMenu(open){
+ $("app").classList.toggle("open",open);
+ $("workspace").inert=open;
+ $("menu").setAttribute("aria-expanded",String(open));
+ if(open)$("closeNav").focus();else if($("sidebar").contains(document.activeElement)&&mobile.matches)$("menu").focus();
+}
+const mobile=matchMedia("(max-width:1049px)");
+mobile.addEventListener("change",()=>setMenu(false));
+$("menu").onclick=()=>setMenu(true);
+$("closeNav").onclick=$("shade").onclick=()=>setMenu(false);
+$("back").onclick=closeReader;
+document.addEventListener("keydown",e=>{
+ if(document.querySelector("dialog[open]"))return;
+ if(e.key==="Escape"){
+   if($("app").classList.contains("open"))setMenu(false);
+   else if(origin){e.preventDefault();closeReader()}
+ }
+ if(e.target.matches(".mail")&&["ArrowDown","ArrowUp","Home","End"].includes(e.key)){
+   e.preventDefault();
+   const rows=[...$("list").querySelectorAll(".mail")];
+   const index=rows.indexOf(e.target);
+   const next=e.key==="Home"?0:e.key==="End"?rows.length-1:index+(e.key==="ArrowDown"?1:-1);
+   rows[next]?.focus();
+ }
+});
+render();
+
+</script>
+</body>
+</html>

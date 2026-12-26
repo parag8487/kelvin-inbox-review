@@ -1,0 +1,19 @@
+# Public assessment files only. New files stay private until explicitly listed.
+# This excludes client-inbox.json, review.json, review.html, corrections, secrets,
+# local environments, caches, archives and any additional inbox exports.
+*
+!/.gitignore
+!/client-inbox.masked.json
+!/sample-output.json
+!/process_inbox.py
+!/review.template.html
+!/stress_test.py
+!/test_process_inbox.py
+!/README.md
+!/client-note.md
+!/client-note.pdf
+!/test-results.md
+# Only the static demo generated from the masked fixture is published.
+!/public/
+/public/*
+!/public/index.html
